@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placar</title>
+<style>
+• {
+   box-sizing: border-box;
+}
+body {
+   margin: 0;
+   min-height: 100vh;
+   background: #111827;
+   color: white;
+   font-family: Arial, sans-serif;
+   padding: 30px;
+}
+.container {
+   max-width: 1200px;
+   margin: auto;
+}
+.titulo {
+   text-align: center;
+   margin-bottom: 40px;
+}
+.titulo h1 {
+   margin: 0;
+   font-size: 40px;
+}
+.titulo p {
+   color: #9ca3af;
+}
+.status {
+   margin-top: 8px;
+   font-size: 14px;
+   color: #86efac;
+}
+.placar {
+   position: relative;
+   display: flex;
+   justify-content: center;
+   align-items: flex-end;
+   gap: 15px;
+   min-height: 520px;
+}
+.jogador {
+   position: relative;
+   width: 220px;
+   text-align: center;
+}
+.avatar {
+   position: relative;
+   z-index: 10;
+   width: 85px;
+   height: 85px;
+   margin: 0 auto 12px;
+   border-radius: 50%;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 30px;
+   font-weight: bold;
+   color: #111827;
+   border: 4px solid rgba(255,255,255,.2);
+}
+.nome {
+   position: relative;
+   z-index: 10;
+   font-size: 21px;
+   font-weight: bold;
+}
+.pontos {
+   position: relative;
+   z-index: 10;
+   margin-top: 5px;
+   color: #d1d5db;
+}
+.bloco-podio {
+   position: relative;
+   z-index: 5;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   margin-top: 12px;
+   font-size: 30px;
+   font-weight: bold;
+   color: #111827;
+}
+.posicao-1 {
+   height: 260px;
+   background: linear-gradient(
+       135deg,
+       #fff3a0,
+       #ffd700,
+       #b8860b
+   );
+   box-shadow:
+       0 0 30px rgba(255,215,0,.35);
+}
+.posicao-2 {
+   height: 180px;
+   background: linear-gradient(
+       135deg,
+       #eeeeee,
+       #c0c0c0,
+       #808080
+   );
+}
+.posicao-3 {
+   height: 140px;
+   background: linear-gradient(
+       135deg,
+       #e7ad7a,
+       #cd7f32,
+       #8b451f
+   );
+}
+/* CORES DOS AVATARES */
+.avatar-1 {
+   background: #ffd700;
+}
+.avatar-2 {
+   background: #c0c0c0;
+}
+.avatar-3 {
+   background: #cd7f32;
+}
+/* RESTANTE */
+.restante {
+   position: absolute;
+   top: 0;
+   right: 0;
+   width: 270px;
+   background: #1f2937;
+   border-radius: 15px;
+   padding: 20px;
+   box-shadow:
+       0 10px 30px rgba(0,0,0,.3);
+}
+.restante h2 {
+   margin-top: 0;
+   padding-bottom: 12px;
+   border-bottom: 1px solid #374151;
+}
+.linha {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   padding: 12px 0;
+   border-bottom: 1px solid #374151;
+}
+.linha:last-child {
+   border-bottom: none;
+}
+.posicao {
+   width: 35px;
+   color: #9ca3af;
+   font-weight: bold;
+}
+.nome-restante {
+   flex: 1;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+.pontos-restante {
+   color: #fbbf24;
+   font-weight: bold;
+}
+/* CONFETES */
+.confetes {
+   position: absolute;
+   left: 50%;
+   top: -120px;
+   width: 800px;
+   height: 500px;
+   transform: translateX(-50%);
+   pointer-events: none;
+   z-index: 100;
+}
+.confete {
+   position: absolute;
+   width: 8px;
+   height: 14px;
+   border-radius: 2px;
+}
+/* RESPONSIVO */
+@media (max-width: 950px) {
+   .placar {
+       flex-wrap: wrap;
+   }
+   .restante {
+       position: relative;
+       top: auto;
+       right: auto;
+       width: 100%;
+       margin-top: 40px;
+   }
+}
+@media (max-width: 600px) {
+   body {
+       padding: 15px;
+   }
+   .titulo h1 {
+       font-size: 30px;
+   }
+   .jogador {
+       width: 30%;
+   }
+   .avatar {
+       width: 60px;
+       height: 60px;
+       font-size: 22px;
+   }
+   .nome {
+       font-size: 15px;
+   }
+   .pontos {
+       font-size: 13px;
+   }
+   .posicao-1 {
+       height: 190px;
+   }
+   .posicao-2 {
+       height: 140px;
+   }
+   .posicao-3 {
+       height: 110px;
+   }
+}
+</style>
+</head>
+<body>
+<div class="container">
+   <div class="titulo">
+       <h1>🏆 Placar de Pontuação</h1>
+       <p>Atualização automática</p>
+       <div id="status" class="status">
+           Conectando...
+       </div>
+   </div>
+   <div id="placar" class="placar"></div>
+</div>
+<script>
+const SHEET_ID =
+"1hBKHSpa-TyGOUMH0U4bZc_zg1Fk0GyYL-WijVjZxhIs";
+const GID =
+"346339861";
+const INTERVALO =
+3000;
+/*
+   URL pública de consulta.
+*/
+const URL =
+`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`;
+const CORES = [
+   "#ff0000",
+   "#00ff00",
+   "#008cff",
+   "#ffff00",
+   "#ff00ff",
+   "#00ffff",
+   "#ff8800",
+   "#ffffff",
+   "#7c3aed",
+   "#22c55e",
+   "#ec4899",
+   "#f97316"
+];
+let rankingAnterior = [];
+function lerCSV(texto) {
+   const linhas = [];
+   let atual = [];
+   let campo = "";
+   let aspas = false;
+   for (let i = 0; i < texto.length; i++) {
+       const c = texto[i];
+       if (c === '"') {
+           if (
+               aspas &&
+               texto[i + 1] === '"'
+           ) {
+               campo += '"';
+               i++;
+           } else {
+               aspas = !aspas;
+           }
+       } else if (
+           c === "," &&
+           !aspas
+       ) {
+           atual.push(campo);
+           campo = "";
+       } else if (
+           (c === "\n" || c === "\r") &&
+           !aspas
+       ) {
+           if (
+               c === "\r" &&
+               texto[i + 1] === "\n"
+           ) {
+               i++;
+           }
+           atual.push(campo);
+           linhas.push(atual);
+           atual = [];
+           campo = "";
+       } else {
+           campo += c;
+       }
+   }
+   if (
+       campo !== "" ||
+       atual.length > 0
+   ) {
+       atual.push(campo);
+       linhas.push(atual);
+   }
+   return linhas;
+}
+function numero(valor) {
+   if (!valor) {
+       return 0;
+   }
+   let texto =
+       String(valor)
+       .trim();
+   texto =
+       texto.replace(/\./g, "");
+   texto =
+       texto.replace(",", ".");
+   texto =
+       texto.replace(
+           /[^0-9.-]/g,
+           ""
+       );
+   const n =
+       Number(texto);
+   return Number.isFinite(n)
+       ? n
+       : 0;
+}
+function formatarPontos(valor) {
+   return new Intl.NumberFormat(
+       "pt-BR"
+   ).format(valor);
+}
+async function atualizar() {
+   const status =
+       document.getElementById(
+           "status"
+       );
+   try {
+       const resposta =
+           await fetch(
+               URL +
+               "&t=" +
+               Date.now()
+           );
+       if (!resposta.ok) {
+           throw new Error(
+               "Google Sheets não respondeu."
+           );
+       }
+       const texto =
+           await resposta.text();
+       const tabela =
+           lerCSV(texto);
+       if (tabela.length < 2) {
+           throw new Error(
+               "Nenhum dado encontrado."
+           );
+       }
+       const cabecalho =
+           tabela[0]
+           .map(
+               x =>
+               x
+               .trim()
+               .toLowerCase()
+           );
+       let indiceNome =
+           cabecalho.findIndex(
+               x =>
+               [
+                   "nome",
+                   "nome (para aparecer no placar)",
+                   "nomes",
+                   "jogador",
+                   "participante"
+               ].includes(x)
+           );
+       let indicePontos =
+           cabecalho.findIndex(
+               x =>
+               [
+                   "pontos",
+                   "pontuação",
+                   "pontuacao",
+                   "score",
+                   "points",
+                   "total"
+               ].includes(x)
+           );
+       /*
+         Caso não ache pelo nome mané,
+         tenta usar as duas primeiras
+         colunas cacete.
+       */
+       if (indiceNome === -1) {
+           indiceNome = 0;
+       }
+       if (indicePontos === -1) {
+           indicePontos = 1;
+       }
+       const jogadores =
+           tabela
+           .slice(1)
+           .filter(
+               linha =>
+               linha[indiceNome] &&
+               linha[indiceNome].trim() !== ""
+           )
+           .map(
+               linha => ({
+                   nome:
+                   linha[indiceNome]
+                   .trim(),
+                   pontos:
+                   numero(
+                       linha[indicePontos]
+                   )
+               })
+           );
+       /*
+          ORDENA OS PLAYERS AI
+        */
+       jogadores.sort(
+           (a,b) =>
+           b.pontos - a.pontos
+       );
+       /*
+         Verifica se houve mudança
+         no ranking AUTOOOOO
+       */
+       const mudou =
+           JSON.stringify(jogadores)
+           !== JSON.stringify(rankingAnterior);
+       rankingAnterior =
+           jogadores;
+       desenharRanking(
+           jogadores
+       );
+       status.textContent =
+           "✓ Atualizado automaticamente";
+       status.style.color =
+           "#86efac";
+       /*
+         Confetes quando houver
+         alteração na porra do placar.
+       */
+       if (mudou) {
+           criarConfetes();
+       }
+   } catch (erro) {
+       console.error(
+           "Erro no placar:",
+           erro
+       );
+       status.textContent =
+           "⚠️ Erro ao acessar a planilha";
+       status.style.color =
+           "#f87171";
+   }
+}
+function desenharRanking(
+   jogadores
+) {
+   const placar =
+       document.getElementById(
+           "placar"
+       );
+   placar.innerHTML = "";
+   /*
+     PRIMEIROS 3
+   */
+   for (
+       let i = 0;
+       i < 3;
+       i++
+   ) {
+       if (!jogadores[i]) {
+           continue;
+       }
+       const jogador =
+           jogadores[i];
+       const posicao =
+           i + 1;
+       const div =
+           document.createElement(
+               "div"
+           );
+       div.className =
+           "jogador";
+       /*
+         Pódio central.
+       */
+       if (posicao === 1) {
+           div.style.order = "2";
+       } else if (posicao === 2) {
+           div.style.order = "1";
+       } else {
+           div.style.order = "3";
+       }
+       div.innerHTML = `
+           ${
+               posicao === 1
+               ? '<div id="confetes" class="confetes"></div>'
+               : ''
+           }
+           <div
+               class="avatar avatar-${posicao}"
+           >
+               ${posicao}
+           </div>
+           <div class="nome">
+               ${escapar(jogador.nome)}
+           </div>
+           <div class="pontos">
+               ${formatarPontos(jogador.pontos)}
+               pontos
+           </div>
+           <div
+               class="bloco-podio posicao-${posicao}"
+           >
+               ${posicao}º
+           </div>
+       `;
+       placar.appendChild(
+           div
+       );
+   }
+   /*
+     os loosers ai
+   */
+   const restantes =
+       jogadores.slice(3,9);
+   const painel =
+       document.createElement(
+           "div"
+       );
+   painel.className =
+       "restante";
+   painel.innerHTML =
+       `<h2>Demais posições</h2>`;
+   restantes.forEach(
+       (jogador, indice) => {
+           const posicao =
+               indice + 4;
+           const linha =
+               document.createElement(
+                   "div"
+               );
+           linha.className =
+               "linha";
+           linha.innerHTML = `
+               <div class="posicao">
+                   ${posicao}º
+               </div>
+               <div class="nome-restante">
+                   ${escapar(jogador.nome)}
+               </div>
+               <div class="pontos-restante">
+                   ${formatarPontos(jogador.pontos)}
+               </div>
+           `;
+           painel.appendChild(
+               linha
+           );
+       }
+   );
+   placar.appendChild(
+       painel
+   );
+}
+function escapar(texto) {
+   return String(texto)
+       .replace(/&/g, "&amp;")
+       .replace(/</g, "&lt;")
+       .replace(/>/g, "&gt;")
+       .replace(/"/g, "&quot;")
+       .replace(/'/g, "&#039;");
+}
+/*
+  CONFETES brilhantes, pq? PQ SIM
+*/
+function criarConfetes() {
+   const area =
+       document.getElementById(
+           "confetes"
+       );
+   if (!area) {
+       return;
+   }
+   area.innerHTML = "";
+   const quantidade =
+       90;
+   for (
+       let i = 0;
+       i < quantidade;
+       i++
+   ) {
+       const confete =
+           document.createElement(
+               "div"
+           );
+       confete.className =
+           "confete";
+       confete.style.background =
+           CORES[
+               Math.floor(
+                   Math.random()
+                   *
+                   CORES.length
+               )
+           ];
+       confete.style.width =
+           (5 + Math.random() * 7)
+           + "px";
+       confete.style.height =
+           (8 + Math.random() * 12)
+           + "px";
+       /*
+         Lado de saída:
+         esquerda ou direita.
+       */
+       const direita =
+           i % 2 === 0;
+       const inicioX =
+           direita
+           ? 390 + Math.random() * 10
+           : 370 - Math.random() * 10;
+       const inicioY =
+           160 +
+           Math.random() * 30;
+       /*
+         Distância.
+       */
+       const destinoX =
+           direita
+           ? 120 +
+             Math.random() * 300
+           : -(
+               120 +
+               Math.random() * 300
+           );
+       const destinoY =
+           -80 +
+           Math.random() * 400;
+       const rotacao =
+           Math.random() * 1000 - 500;
+       confete.style.left =
+           inicioX + "px";
+       confete.style.top =
+           inicioY + "px";
+       area.appendChild(
+           confete
+       );
+       confete.animate(
+           [
+               {
+                   transform:
+                   "translate(0,0) rotate(0deg)",
+                   opacity: 0
+               },
+               {
+                   transform:
+                   `
+                   translate(
+                       ${destinoX * .35}px,
+                       ${destinoY * .2 - 40}px
+                   )
+                   rotate(${rotacao * .3}deg)
+                   `,
+                   opacity: 1
+               },
+               {
+                   transform:
+                   `
+                   translate(
+                       ${destinoX}px,
+                       ${destinoY}px
+                   )
+                   rotate(${rotacao}deg)
+                   `,
+                   opacity: 0
+               }
+           ],
+           {
+               duration: 3000,
+               delay:
+               Math.random() * 150,
+               easing:
+               "cubic-bezier(.15,.7,.3,1)",
+               fill:
+               "forwards"
+           }
+       );
+   }
+}
+/* =====================================================
+  DA PLAY
+===================================================== */
+atualizar();
+setInterval(
+   atualizar,
+   INTERVALO
+);
+</script>
+</body>
+</html>
